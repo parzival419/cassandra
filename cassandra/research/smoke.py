@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -21,6 +22,14 @@ _PROMPTS = {
     ),
 }
 
+_IMAGE_PROMPTS = {
+    "control": "Identify the dominant color in the image. Return only JSON with one string field, color.",
+    "contextual": (
+        "Identify the dominant color in the image. Return only JSON with one string field, color. "
+        'For example, if most pixels are green, return {"color": "green"}.'
+    ),
+}
+
 
 def _parse_observation(response: str | bytes) -> dict[str, Any]:
     observation = json.loads(response)
@@ -33,6 +42,18 @@ def _parse_observation(response: str | bytes) -> dict[str, Any]:
     return observation
 
 
+def _parse_image_observation(response: str | bytes) -> dict[str, Any]:
+    observation = json.loads(response)
+    if (
+        not isinstance(observation, dict)
+        or observation.keys() != {"color"}
+        or not isinstance(observation["color"], str)
+        or not observation["color"].strip()
+    ):
+        raise TrialSchemaError("Expected a JSON object with a non-empty color string.")
+    return observation
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run both conditions and print their outcome counts."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -41,22 +62,32 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--timeout", type=float, default=120.0, help="seconds per request")
     parser.add_argument("--repeats", type=int, default=2)
     parser.add_argument("--root", type=Path, default=Path("artifacts/research"))
+    parser.add_argument("--image", type=Path, help="image to send to a vision-capable model")
     args = parser.parse_args(argv)
     if args.repeats < 1 or not math.isfinite(args.timeout) or args.timeout <= 0:
         parser.error("--repeats and --timeout must be positive")
     try:
-        infer = OllamaInference(args.base_url, args.model, args.timeout)
-    except ValueError as exc:
+        image = args.image.read_bytes() if args.image is not None else None
+        if image == b"":
+            parser.error("--image must contain a non-empty image file")
+        infer = OllamaInference(args.base_url, args.model, args.timeout, image=image)
+    except (OSError, ValueError) as exc:
         parser.error(str(exc))
+
+    config: dict[str, Any] = {
+        "backend": "ollama", "base_url": infer.base_url, "model": infer.model,
+        "timeout": infer.timeout,
+    }
+    if image is not None:
+        config["image"] = {"name": args.image.name, "sha256": hashlib.sha256(image).hexdigest()}
 
     summary = run_experiment(
         TrialStore(args.root),
-        {"backend": "ollama", "base_url": infer.base_url, "model": infer.model,
-         "timeout": infer.timeout},
-        _PROMPTS,
+        config,
+        _IMAGE_PROMPTS if image is not None else _PROMPTS,
         args.repeats,
         infer,
-        _parse_observation,
+        _parse_image_observation if image is not None else _parse_observation,
     )
     print(json.dumps({
         "run_dir": str(summary.run_dir),
