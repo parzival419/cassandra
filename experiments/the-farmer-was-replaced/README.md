@@ -32,3 +32,63 @@ name, such as `Entities.Pumpkin`. The observation callback supplies the target
 tile state, current cost, and inventory. A blocked action records its reasons and
 stops before the executor is called. The live game adapter must supply this
 structured evidence before a planting action can reach an executor.
+
+### Check one live tile
+
+Use an existing save with the required language features and game APIs
+unlocked. A fresh save rejects the first assignment until `Variables` is
+unlocked. The probe also needs access to `get_cost()`, the selected crop,
+the tile and inventory queries, and `quick_print()`.
+
+Generate a read-only probe for the crop you want to check:
+
+```powershell
+python -m cassandra.environments.farmer_probe Entities.Carrot
+```
+
+Run the printed code in a separate in-game script while the drone is on the
+target tile. Copy the resulting `CASSANDRA_PLANT|` line from the output page to
+a text file and evaluate that fresh capture:
+
+```powershell
+python -m cassandra.environments.farmer_probe Entities.Carrot --output artifacts/farmer/carrot-probe.txt
+```
+
+The probe uses `get_cost()` and `num_items()` for the exact amounts the game
+reports. The inventory bar can help cross-check the reading at a glance.
+
+### Verify one carrot planting
+
+After the probe passes on the target tile, generate the one-shot script:
+
+```powershell
+python -m cassandra.environments.farmer_probe Entities.Carrot --plant-once
+```
+
+Run it once in a separate in-game script. It rechecks the current tile and cost
+before calling `plant()` and prints a `CASSANDRA_PLANT_RESULT|` line. Verify the
+new output with:
+
+```powershell
+python -m cassandra.environments.farmer_probe Entities.Carrot --plant-once --output $gameOutput
+```
+
+Set `$gameOutput` to the game's `output.txt` or a fresh capture of its output.
+Success requires both a successful `plant()` call and an observed carrot.
+
+Give each new probe or planting trial a fresh run ID to avoid accepting output
+from an older run. For example, generate and check a planting trial like this:
+
+```powershell
+$runId = [guid]::NewGuid().ToString("N")
+python -m cassandra.environments.farmer_probe Entities.Carrot --plant-once --run-id $runId
+# Run the generated script once in the game before verification.
+python -m cassandra.environments.farmer_probe Entities.Carrot --plant-once --run-id $runId --output $gameOutput
+```
+
+Use the original log or retain its terminating newline when copying a tagged
+record. The verifier ignores output belonging to other run IDs.
+
+Live validation covered a blocked carrot probe on occupied grassland, an allowed
+probe on empty soil, and a planting whose return value and observed tile both
+confirmed a carrot.
