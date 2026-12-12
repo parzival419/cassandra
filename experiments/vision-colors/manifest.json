@@ -1,0 +1,74 @@
+[
+  {
+    "id": "red-control",
+    "condition": "control",
+    "image": "red.png",
+    "prompt": "Identify the dominant color in the image. Return only JSON with one string field named color. Use a lowercase basic color name.",
+    "expected": {
+      "color": "red"
+    }
+  },
+  {
+    "id": "red-contextual",
+    "condition": "contextual",
+    "image": "red.png",
+    "prompt": "Identify the dominant color in the image. Return only JSON with one string field named color. Use a lowercase basic color name. For example, if most pixels are green, return {\"color\": \"green\"}.",
+    "expected": {
+      "color": "red"
+    }
+  },
+  {
+    "id": "blue-control",
+    "condition": "control",
+    "image": "blue.png",
+    "prompt": "Identify the dominant color in the image. Return only JSON with one string field named color. Use a lowercase basic color name.",
+    "expected": {
+      "color": "blue"
+    }
+  },
+  {
+    "id": "blue-contextual",
+    "condition": "contextual",
+    "image": "blue.png",
+    "prompt": "Identify the dominant color in the image. Return only JSON with one string field named color. Use a lowercase basic color name. For example, if most pixels are green, return {\"color\": \"green\"}.",
+    "expected": {
+      "color": "blue"
+    }
+  },
+  {
+    "id": "yellow-control",
+    "condition": "control",
+    "image": "yellow.png",
+    "prompt": "Identify the dominant color in the image. Return only JSON with one string field named color. Use a lowercase basic color name.",
+    "expected": {
+      "color": "yellow"
+    }
+  },
+  {
+    "id": "yellow-contextual",
+    "condition": "contextual",
+    "image": "yellow.png",
+    "prompt": "Identify the dominant color in the image. Return only JSON with one string field named color. Use a lowercase basic color name. For example, if most pixels are green, return {\"color\": \"green\"}.",
+    "expected": {
+      "color": "yellow"
+    }
+  },
+  {
+    "id": "purple-control",
+    "condition": "control",
+    "image": "purple.png",
+    "prompt": "Identify the dominant color in the image. Return only JSON with one string field named color. Use a lowercase basic color name.",
+    "expected": {
+      "color": "purple"
+    }
+  },
+  {
+    "id": "purple-contextual",
+    "condition": "contextual",
+    "image": "purple.png",
+    "prompt": "Identify the dominant color in the image. Return only JSON with one string field named color. Use a lowercase basic color name. For example, if most pixels are green, return {\"color\": \"green\"}.",
+    "expected": {
+      "color": "purple"
+    }
+  }
+]

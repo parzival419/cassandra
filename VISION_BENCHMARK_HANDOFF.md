@@ -34,4 +34,18 @@ Pass the returned run directory to `score_vision_run(run_dir)`. Scoring requires
 
 - **197 tests passed.** Benchmark tests verified incorrect-answer scoring, differentiation of failure and incomplete states, and read-only scoring.
 - A live run on Mercury with `qwen3-vl:8b-instruct` correctly identified a synthetic red image in both prompt conditions. The image smoke run is `artifacts/research/run-_7be70kl`.
-- Next, run the manifest-driven benchmark on Mercury with several synthetic colors and matched control and contextual prompts. Save the first per-condition accuracy report as a baseline. The manifest-to-score path has been verified with injected inference.
+- The first manifest-driven baseline ran on Mercury with `qwen3-vl:8b-instruct` on December 11, 2026. It scored 8/8 in control and 8/8 in contextual, with no failed or incomplete trials. The local report is `artifacts/color-baseline-dec11.json` and the saved run is `artifacts/research-dec11/run-v4opa9vi`.
+
+## Run the color baseline
+
+The bundled manifest pairs each of four solid colors with the same control prompt
+and a contextual prompt that adds a green example. With two repeats, the run
+schedules eight trials per condition.
+
+```powershell
+python -m cassandra.research.color_benchmark experiments/vision-colors/manifest.json --base-url $env:CASSANDRA_OLLAMA_URL --model qwen3-vl:8b-instruct --repeats 2 | Tee-Object -FilePath artifacts/color-baseline.json
+```
+
+Set `CASSANDRA_OLLAMA_URL` to the reachable Ollama base URL before running.
+The report includes the run directory and accuracy for each condition. Check the
+failure counts alongside accuracy, which uses only successfully parsed trials.

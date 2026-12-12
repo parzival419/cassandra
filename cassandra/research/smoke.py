@@ -42,7 +42,8 @@ def _parse_observation(response: str | bytes) -> dict[str, Any]:
     return observation
 
 
-def _parse_image_observation(response: str | bytes) -> dict[str, Any]:
+def parse_color_observation(response: str | bytes) -> dict[str, Any]:
+    """Parse the shared response format for color experiments."""
     observation = json.loads(response)
     if (
         not isinstance(observation, dict)
@@ -87,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
         _IMAGE_PROMPTS if image is not None else _PROMPTS,
         args.repeats,
         infer,
-        _parse_image_observation if image is not None else _parse_observation,
+        parse_color_observation if image is not None else _parse_observation,
     )
     print(json.dumps({
         "run_dir": str(summary.run_dir),
